@@ -1,0 +1,103 @@
+# ~/.config/i3status-rust/config.toml
+
+[theme]
+theme = "ctp-mocha"
+
+[icons]
+icons = "material-nf"
+
+# ── Current window (swaybar can't show it natively) ──────────────
+[[block]]
+block = "focused_window"
+format = " $title.str(max_w:45) |"
+
+# ── Updates (hidden when 0) ──────────────────────────────────────
+[[block]]
+block = "custom"
+json = true
+command = '''n=$(checkupdates 2>/dev/null | wc -l); [ "$n" -gt 0 ] && printf '{"icon":"update","text":"%s"}' "$n"'''
+interval = 1800
+hide_when_empty = true
+[[block.click]]
+button = "left"
+cmd = "foot -e sudo pacman -Syu"
+
+# ── Volume ───────────────────────────────────────────────────────
+[[block]]
+block = "sound"
+format = " $icon {$volume|muted} "
+[[block.click]]
+button = "left"
+cmd = "pavucontrol"
+
+# ── Brightness ───────────────────────────────────────────────────
+[[block]]
+block = "backlight"
+
+# ── Network ──────────────────────────────────────────────────────
+[[block]]
+block = "net"
+format = " $icon {$ssid $signal_strength|Wired} "
+format_alt = " $icon $ip ↓$speed_down ↑$speed_up "
+[[block.click]]
+button = "left"
+cmd = "nm-connection-editor"
+
+# ── Bluetooth (shows connected device names) ─────────────────────
+[[block]]
+block = "custom"
+json = true
+command = '''if bluetoothctl show | grep -q "Powered: yes"; then d=$(bluetoothctl devices Connected | cut -d" " -f3- | paste -sd,); t="${d:-on}"; else t=off; fi; printf '{"icon":"bluetooth","text":"%s"}' "$t"'''
+interval = 5
+[[block.click]]
+button = "left"
+cmd = "blueman-manager"
+
+# ── System stats ─────────────────────────────────────────────────
+[[block]]
+block = "cpu"
+interval = 2
+format = " $icon $utilization "
+
+[[block]]
+block = "memory"
+format = " $icon $mem_used_percents.eng(w:2) "
+
+[[block]]
+block = "temperature"
+interval = 10
+format = " $icon $max "
+
+# ── Battery ──────────────────────────────────────────────────────
+[[block]]
+block = "battery"
+format = " $icon $percentage "
+
+# ── Notifications (swaync): left = panel, right = Do Not Disturb ─
+[[block]]
+block = "custom"
+json = true
+command = '''if [ "$(swaync-client -D)" = true ]; then t=DND; else t=$(swaync-client -c); fi; printf '{"icon":"bell","text":"%s"}' "$t"'''
+interval = 2
+[[block.click]]
+button = "left"
+cmd = "swaync-client -t -sw"
+[[block.click]]
+button = "right"
+cmd = "swaync-client -d -sw"
+
+# ── Date & time ──────────────────────────────────────────────────
+[[block]]
+block = "time"
+interval = 30
+format = " $icon $timestamp.datetime(f:'%a %d %b  %H:%M') "
+
+# ── Power menu ───────────────────────────────────────────────────
+[[block]]
+block = "custom"
+json = true
+command = '''printf '{"icon":"shutdown","text":""}' '''
+interval = "once"
+[[block.click]]
+button = "left"
+cmd = "~/.config/i3status-rust/powermenu.sh"
